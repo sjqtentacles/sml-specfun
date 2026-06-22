@@ -1,0 +1,7 @@
+(* Example/demo basis: the specfun library (basis-only) plus the demo driver.
+   The library has no vendored dependencies. *)
+$(SML_LIB)/basis/basis.mlb
+
+../lib/github.com/sjqtentacles/sml-specfun/sources.mlb
+
+demo.sml

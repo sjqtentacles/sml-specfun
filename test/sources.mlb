@@ -1,0 +1,13 @@
+(* Test executable basis: the specfun library (basis-only) plus the harness,
+   helpers, and per-area suites. *)
+$(SML_LIB)/basis/basis.mlb
+
+../lib/github.com/sjqtentacles/sml-specfun/sources.mlb
+
+harness.sml
+support.sml
+test_gamma.sml
+test_erf.sml
+test_incomplete.sml
+entry.sml
+main.sml
