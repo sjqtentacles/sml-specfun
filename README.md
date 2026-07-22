@@ -1,5 +1,7 @@
 # sml-specfun
 
+[![CI](https://github.com/sjqtentacles/sml-specfun/actions/workflows/ci.yml/badge.svg)](https://github.com/sjqtentacles/sml-specfun/actions/workflows/ci.yml)
+
 Real-valued **special functions** in pure Standard ML — the analytic substrate
 that statistics and probability lean on, in one vetted, dependency-free suite:
 the gamma family (`gamma`, `lgamma`, `beta`, `digamma`/`psi`), the error
