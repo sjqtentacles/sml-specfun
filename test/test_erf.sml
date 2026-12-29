@@ -33,6 +33,25 @@ struct
     val () = checkNear "erfInv(erf(0.7)) = 0.7" (0.7, S.erfInv (S.erf 0.7))
     val () = checkNear "erfInv(erf(-1.3)) = -1.3" (~1.3, S.erfInv (S.erf (~1.3)))
     val () = checkNear "erf(erfInv(0.9)) = 0.9" (0.9, S.erf (S.erfInv 0.9))
+
+    val () = Harness.section "erf / erfc: tiny and huge arguments"
+    val () = checkRel 1E~14 "erf(1e-200)" (1.1283791670955125739E~200, S.erf 1E~200)
+    val () = checkRel 1E~14 "erf(1e-160)" (1.1283791670955125739E~160, S.erf 1E~160)
+    val () = checkRel 1E~14 "erf(-1e-160)" (~1.1283791670955125739E~160, S.erf (~1E~160))
+    val () = checkRel 1E~12 "erf(1e-7), above the switch"
+      (1.1283791670955088127E~7, S.erf 1E~7)
+    val () = checkRel 1E~12 "erf(1e-9), below the switch"
+      (1.1283791670955125735E~9, S.erf 1E~9)
+    fun is name (expected, actual) = Harness.check name (Real.== (expected, actual))
+    val () = is "erf(1e200) = 1"   (1.0, S.erf 1E200)
+    val () = is "erf(inf) = 1"     (1.0, S.erf Real.posInf)
+    val () = is "erf(-inf) = -1"   (~1.0, S.erf Real.negInf)
+    val () = is "erfc(1e200) = 0"  (0.0, S.erfc 1E200)
+    val () = is "erfc(inf) = 0"    (0.0, S.erfc Real.posInf)
+    val () = is "erfc(-inf) = 2"   (2.0, S.erfc Real.negInf)
+    val () = checkRel 1E~10 "erfc(26) is not cut off"
+      (5.6631924088561428465E~296, S.erfc 26.0)
+    val () = Harness.check "erf(nan) is nan" (Real.isNan (S.erf (Real.posInf - Real.posInf)))
   in
     ()
   end

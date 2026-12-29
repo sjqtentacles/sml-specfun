@@ -39,6 +39,22 @@ struct
     val () = Harness.section "betaInc: edges"
     val () = checkNear "I_0(a,b) = 0" (0.0, S.betaInc (2.0, 3.0, 0.0))
     val () = checkNear "I_1(a,b) = 1" (1.0, S.betaInc (2.0, 3.0, 1.0))
+
+    (* The step count near x = a grows with sqrt a.  Tolerances allow for the
+       rounding of  a ln x - x - lgamma a,  whose terms are about a ln a. *)
+    val () = Harness.section "large shapes converge"
+    val () = checkNearTol 1E~8 "P(3e4,3e4)" (0.5007677649187711, S.gammaIncP (3E4, 3E4))
+    val () = checkNearTol 1E~8 "P(1e5,1e5)" (0.5004205221103652, S.gammaIncP (1E5, 1E5))
+    val () = checkNearTol 1E~7 "P(1e6,1e6)" (0.5001329807608726, S.gammaIncP (1E6, 1E6))
+    val () = checkNearTol 1E~8 "Q(1e5,1e5+2)" (0.49705638952154, S.gammaIncQ (1E5, 100002.0))
+    val () = checkNearTol 1E~7 "Q(1e6,1e6+2)" (0.4990691360746197, S.gammaIncQ (1E6, 1000002.0))
+    val () = checkNearTol 1E~3 "I_0.5(1e9,1e9) = 0.5" (0.5, S.betaInc (1E9, 1E9, 0.5))
+    val () = Harness.check "NaN is returned, not iterated on"
+      (Real.isNan (S.gammaIncP (2.0, Real.posInf - Real.posInf)))
+    (* 1E15 needs more steps than the ceiling allows *)
+    val () = Harness.check "P(1e15,1e15) raises NoConvergence"
+      ((ignore (S.gammaIncP (1E15, 1E15)); false)
+       handle S.NoConvergence => true | _ => false)
   in
     ()
   end
