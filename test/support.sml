@@ -29,6 +29,16 @@ struct
   fun checkNearTol t name (expected, actual) =
     Harness.check name (nearTol t (expected, actual))
 
+  (* Relative closeness only, for values far from 1 in magnitude, which the
+     absolute part of `near` would accept whatever they were. *)
+  fun checkRel t name (expected, actual) =
+    Harness.check name
+      (Real.isFinite actual
+       andalso Real.abs (expected - actual) <= t * Real.abs expected)
+
+  fun checkDomain name thunk =
+    Harness.check name ((ignore (thunk ()); false) handle Domain => true | _ => false)
+
   (* Reference constants used across the suites. *)
   val pi        = 3.14159265358979323846
   val sqrtPi    = 1.77245385090551602730   (* = gamma(1/2)            *)

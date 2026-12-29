@@ -48,6 +48,37 @@ struct
     val () = checkNear "psi alias = digamma"  (S.digamma 3.7, S.psi 3.7)
     (* recurrence psi(x+1) = psi(x) + 1/x *)
     val () = checkNear "psi(4) = psi(3) + 1/3" (S.digamma 3.0 + 1.0 / 3.0, S.digamma 4.0)
+
+    (* reference values below: mpmath at 40 digits *)
+    val () = Harness.section "gamma: up to the overflow threshold"
+    val () = checkRel 1E~11 "gamma(142) = 141!" (1.8981437590761709654E243, S.gamma 142.0)
+    val () = checkRel 1E~11 "gamma(150) = 149!" (3.808922637630569727E260, S.gamma 150.0)
+    val () = checkRel 1E~11 "gamma(171) = 170!" (7.2574156153079989674E306, S.gamma 171.0)
+    val () = checkRel 1E~11 "gamma(171.6)" (1.585896909667256509E308, S.gamma 171.6)
+    val () = Harness.check "gamma(172) = inf" (Real.== (S.gamma 172.0, Real.posInf))
+    val () = Harness.check "gamma(740) = inf" (Real.== (S.gamma 740.0, Real.posInf))
+    val () = Harness.check "gamma(inf) = inf" (Real.== (S.gamma Real.posInf, Real.posInf))
+    val () = checkRel 1E~11 "gamma(-142.5)" (~9.7553765053184950111E~247, S.gamma (~142.5))
+
+    val () = Harness.section "poles at the non-positive integers"
+    val () = checkDomain "gamma(0)"    (fn () => S.gamma 0.0)
+    val () = checkDomain "gamma(-1)"   (fn () => S.gamma (~1.0))
+    val () = checkDomain "gamma(-100)" (fn () => S.gamma (~100.0))
+    val () = checkDomain "digamma(-1)" (fn () => S.digamma (~1.0))
+    val () = Harness.check "lgamma(0) = inf"  (Real.== (S.lgamma 0.0, Real.posInf))
+    val () = Harness.check "lgamma(-1) = inf" (Real.== (S.lgamma (~1.0), Real.posInf))
+    val () = Harness.check "lgamma(-100) = inf" (Real.== (S.lgamma (~100.0), Real.posInf))
+
+    val () = Harness.section "reflection near and far from the poles"
+    val () = checkRel 1E~12 "gamma(-0.9999999999)" (~9999999173.019142804, S.gamma (~0.9999999999))
+    val () = checkRel 1E~12 "digamma(-0.9999999999)"
+      (~9999999172.1735741334, S.digamma (~0.9999999999))
+    val () = checkRel 1E~12 "lgamma(-1.0000000001)"
+      (23.025850847157810827, S.lgamma (~1.0000000001))
+    val () = checkRel 1E~12 "digamma(-999999999999999.5)"
+      (34.53877639491068526, S.digamma (~999999999999999.5))
+    val () = checkRel 1E~12 "gamma(-2.5) sign" (~8.0 * sqrtPi / 15.0, S.gamma (~2.5))
+    val () = checkRel 1E~12 "gamma(-3.5) sign" (16.0 * sqrtPi / 105.0, S.gamma (~3.5))
   in
     ()
   end

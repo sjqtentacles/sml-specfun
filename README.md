@@ -43,7 +43,7 @@ between the two). The leading `~` on `digamma(1)` is SML's negative sign.*
 
 ## Status
 
-- 65 assertions, green on MLton and Poly/ML (`N passed, 0 failed`), with
+- 107 assertions, green on MLton and Poly/ML (`N passed, 0 failed`), with
   byte-identical output.
 - **Basis-library only** — `lib/.../specfun.{sig,sml}` has no dependencies.
 - Deterministic across compilers: every series / continued-fraction / Newton
@@ -97,6 +97,7 @@ val ix  = Specfun.betaInc (2.0, 3.0, 0.5)  (* regularized I_x(a,b) *)
 
 ```sml
 val eps : real                              (* internal convergence tolerance *)
+exception NoConvergence                     (* an incomplete function gave up  *)
 
 (* gamma family *)
 val gamma   : real -> real                  (* Lanczos, reflection for x < 1/2 *)
@@ -122,7 +123,9 @@ val betaInc   : real * real * real -> real  (* I_x(a,b), a,b > 0, 0 <= x <= 1  *
 - **`gamma` / `lgamma`** — the [Lanczos approximation](https://en.wikipedia.org/wiki/Lanczos_approximation)
   (g = 7, 9-term series). `gamma` uses the reflection formula
   `G(x)G(1−x) = π / sin(πx)` for `x < 1/2`; `lgamma` returns `ln |G(x)|` and
-  stays finite where `gamma` would overflow (e.g. `lgamma 100 = ln 99!`).
+  stays finite where `gamma` would overflow (e.g. `lgamma 200 = ln 199!`).
+  `gamma` is infinite above about 171.62. At the poles (non-positive integers)
+  `gamma` raises `Domain` and `lgamma` returns infinity.
 - **`beta` / `lbeta`** — `lbeta(a,b) = lgamma a + lgamma b − lgamma(a+b)`, and
   `beta = exp ∘ lbeta`.
 - **`digamma` / `psi`** — the asymptotic series, pushing the argument up with
@@ -130,7 +133,8 @@ val betaInc   : real * real * real -> real  (* I_x(a,b), a,b > 0, 0 <= x <= 1  *
   the left half-plane. Poles at non-positive integers raise `Domain`.
 - **`erf` / `erfc`** — expressed through the regularized incomplete gamma:
   `erf x = sign(x)·P(½, x²)` and `erfc x = Q(½, x²)` for `x ≥ 0`, so the far
-  tail of `erfc` stays accurate instead of the catastrophic `1 − erf x`.
+  tail of `erfc` stays accurate instead of the catastrophic `1 − erf x`. Tiny
+  arguments, where `x²` would underflow, use `2x/√π`.
 - **`erfInv`** — Winitzki's closed-form initial guess refined by Newton's
   method on `erf`, iterated to tolerance.
 - **`gammaIncP` / `gammaIncQ`** — a power series for `x < a+1` and a
@@ -139,6 +143,9 @@ val betaInc   : real * real * real -> real  (* I_x(a,b), a,b > 0, 0 <= x <= 1  *
 - **`betaInc`** — the prefactor `xᵃ(1−x)ᵇ / (a·B(a,b))` times a Lentz continued
   fraction, taking the `I_x(a,b) = 1 − I_{1−x}(b,a)` branch for fast
   convergence. Raises `Domain` outside `a,b > 0`, `0 ≤ x ≤ 1`.
+- The incomplete functions need more steps for larger shapes, about `√a` of
+  them. If the limit (which grows the same way, up to 10⁸ steps) is reached they
+  raise `NoConvergence` instead of returning a partial sum.
 
 ## Build & test
 
