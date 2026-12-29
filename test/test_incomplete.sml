@@ -174,6 +174,18 @@ struct
     val () = Harness.check "P(inf,inf) is nan" (Real.isNan (S.gammaIncP (inf, inf)))
     val () = Harness.check "Q(nan,2) is nan" (Real.isNan (S.gammaIncQ (nan, 2.0)))
     val () = Harness.check "Q(2,nan) is nan" (Real.isNan (S.gammaIncQ (2.0, nan)))
+
+    (* these ran to the step limit, 1E8 steps for an infinite shape *)
+    val () = Harness.section "incomplete beta at infinity and NaN"
+    val () = is "I_0.5(inf,2) = 0" (0.0, S.betaInc (inf, 2.0, 0.5))
+    val () = is "I_0.5(2,inf) = 1" (1.0, S.betaInc (2.0, inf, 0.5))
+    val () = is "I_0(2,inf) = 0" (0.0, S.betaInc (2.0, inf, 0.0))
+    val () = is "I_1(inf,2) = 1" (1.0, S.betaInc (inf, 2.0, 1.0))
+    val () = Harness.check "I_0.5(inf,inf) is nan" (Real.isNan (S.betaInc (inf, inf, 0.5)))
+    val () = Harness.check "I_nan(2,3) is nan" (Real.isNan (S.betaInc (2.0, 3.0, nan)))
+    val () = Harness.check "I_nan(2,inf) is nan" (Real.isNan (S.betaInc (2.0, inf, nan)))
+    val () = Harness.check "I_0.5(nan,3) is nan" (Real.isNan (S.betaInc (nan, 3.0, 0.5)))
+    val () = Harness.check "I_0.5(2,nan) is nan" (Real.isNan (S.betaInc (2.0, nan, 0.5)))
   in
     ()
   end

@@ -481,11 +481,22 @@ struct
         in Math.exp (a * lnX + b * lnY - lbeta (a, b)) end
     end
 
+  (* I_x(a,b), 0 < x < 1, where an argument is NaN or a shape is infinite, which
+     the expansion cannot take: all the mass is at 1 for a = inf, and at 0 for
+     b = inf; NaN if both are infinite. *)
+  fun betaLimit (a, b, x) =
+    if Real.isNan x orelse Real.isNan a orelse Real.isNan b then x + a + b
+    else if Real.isFinite b then 0.0
+    else if Real.isFinite a then 1.0
+    else a - a
+
   fun betaInc (a, b, x) =
     if a <= 0.0 orelse b <= 0.0 then raise Domain
     else if x < 0.0 orelse x > 1.0 then raise Domain
     else if Real.== (x, 0.0) then 0.0
     else if Real.== (x, 1.0) then 1.0
+    else if not (Real.isFinite a andalso Real.isFinite b) orelse Real.isNan x then
+      betaLimit (a, b, x)
     else
       let
         val bt = betaPrefix (a, b, x)
