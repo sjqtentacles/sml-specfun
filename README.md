@@ -43,7 +43,7 @@ between the two). The leading `~` on `digamma(1)` is SML's negative sign.*
 
 ## Status
 
-- 222 assertions, green on MLton and Poly/ML (`N passed, 0 failed`), with
+- 227 assertions, green on MLton and Poly/ML (`N passed, 0 failed`), with
   byte-identical output.
 - **Basis-library only** — `lib/.../specfun.{sig,sml}` has no dependencies.
 - Deterministic across compilers: every series / continued-fraction / Newton

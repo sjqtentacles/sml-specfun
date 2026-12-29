@@ -175,6 +175,20 @@ struct
     val () = Harness.check "Q(nan,2) is nan" (Real.isNan (S.gammaIncQ (nan, 2.0)))
     val () = Harness.check "Q(2,nan) is nan" (Real.isNan (S.gammaIncQ (2.0, nan)))
 
+    (* a + m - 1 lost the digits of a small shape: the first was 1.05 *)
+    val () = Harness.section "incomplete beta: a shape near 0"
+    val () = checkRel 5E~13 "betaInc(1E~12,10.0,0.05)"
+      (0.99999999999942493, S.betaInc (1E~12, 10.0, 0.05))
+    val () = checkRel 5E~13 "betaInc(1E~6,1000.0,0.0005)"
+      (0.99999944007446372, S.betaInc (1E~6, 1000.0, 0.0005))
+    val () = checkRel 5E~13 "betaInc(0.001,20.0,0.03)"
+      (0.99953986014864014, S.betaInc (0.001, 20.0, 0.03))
+    val () = checkRel 5E~13 "betaInc(30.0,0.002,0.99)"
+      (0.0018293257246799797, S.betaInc (30.0, 0.002, 0.99))
+    (* 1 - I_0.1(1E~6, 5): only the absolute error is small *)
+    val () = Harness.check "betaInc(5.0,1E~6,0.9)"
+      (Real.abs (S.betaInc (5.0, 1E~6, 0.9) - 5.9056031391540931E~7) < 1E~14)
+
     (* these ran to the step limit, 1E8 steps for an infinite shape *)
     val () = Harness.section "incomplete beta at infinity and NaN"
     val () = is "I_0.5(inf,2) = 0" (0.0, S.betaInc (inf, 2.0, 0.5))

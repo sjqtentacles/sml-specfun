@@ -439,8 +439,9 @@ struct
       val limit = maxIter (Real.max (a, b))
       fun guard v = if Real.abs v < fpmin then fpmin else v
       fun scaled m = m * (b - m) * x / (a + 2.0 * m - 1.0)
+      (* m - 1 first: a + m would lose the digits of an a near 0 *)
       fun numerator m =
-        scaled m * ((a + m - 1.0) * (a + b + m - 1.0) * x / (a + 2.0 * m - 1.0))
+        scaled m * ((a + (m - 1.0)) * (a + b + (m - 1.0)) * x / (a + 2.0 * m - 1.0))
       fun denominator m =
         m + scaled m + (a + m) * (dist + 1.0 + m * (2.0 - x)) / (a + 2.0 * m + 1.0)
       fun go (n, m, c, d, f) =
