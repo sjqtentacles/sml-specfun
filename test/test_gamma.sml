@@ -79,6 +79,84 @@ struct
       (34.53877639491068526, S.digamma (~999999999999999.5))
     val () = checkRel 1E~12 "gamma(-2.5) sign" (~8.0 * sqrtPi / 15.0, S.gamma (~2.5))
     val () = checkRel 1E~12 "gamma(-3.5) sign" (16.0 * sqrtPi / 105.0, S.gamma (~3.5))
+
+    val () = Harness.section "lbeta: large arguments (values from mpmath, 60 digits)"
+    val () = checkRel 1E~13 "lbeta(1000000000000000.0,1.0)"
+      (~34.538776394910684, S.lbeta (1000000000000000.0,1.0))
+    val () = checkRel 1E~13 "lbeta(10000000000.0,0.5)"
+      (~10.940560522033028, S.lbeta (10000000000.0,0.5))
+    val () = checkRel 1E~13 "lbeta(1000000000000000.0,1e-05)"
+      (11.512574305131876, S.lbeta (1000000000000000.0,1E~05))
+    val () = checkRel 1E~13 "lbeta(12.0,13.0)"
+      (~17.295207056576547, S.lbeta (12.0,13.0))
+    val () = checkRel 1E~13 "lbeta(10.0,9.5)"
+      (~13.369925608082358, S.lbeta (10.0,9.5))
+    val () = checkRel 1E~13 "lbeta(9.9,100000.0)"
+      (~101.40122273518213, S.lbeta (9.9,100000.0))
+    val () = checkRel 1E~13 "lbeta(1000000.0,1000000.0)"
+      (~1386300.003362921, S.lbeta (1000000.0,1000000.0))
+    val () = checkRel 1E~13 "lbeta(0.5,0.5)"
+      (1.1447298858494002, S.lbeta (0.5,0.5))
+    val () = checkRel 1E~13 "lbeta(100000000.0,20.0)"
+      (~329.0737325918477, S.lbeta (100000000.0,20.0))
+    val () = checkRel 1E~13 "lbeta(-0.5,1000000000000.0)"
+      (15.081022681448545, S.lbeta (~0.5,1000000000000.0))
+    val () = checkRel 1E~13 "lbeta(-0.5,2.0)"
+      (1.3862943611198906, S.lbeta (~0.5,2.0))
+    val () = checkRel 1E~13 "lbeta(3.0,4.0)"
+      (~4.0943445622221, S.lbeta (3.0,4.0))
+
+    val () = Harness.section "beta: sign for negative arguments"
+    val () = checkRel 1E~13 "beta(-0.5,2.0)"
+      (~4.0, S.beta (~0.5,2.0))
+    val () = checkRel 1E~13 "beta(-1.5,2.0)"
+      (1.3333333333333333, S.beta (~1.5,2.0))
+    val () = checkRel 1E~13 "beta(-0.5,-0.7)"
+      (3.1230466888883455, S.beta (~0.5,~0.7))
+    val () = checkRel 1E~13 "beta(-1.5,-0.7)"
+      (4.5804684770362405, S.beta (~1.5,~0.7))
+    val () = checkRel 1E~13 "beta(2.0,3.0)"
+      (0.08333333333333333, S.beta (2.0,3.0))
+    val () = checkRel 1E~13 "beta(1000.0,0.5)"
+      (0.056056918840616005, S.beta (1000.0,0.5))
+    val () = checkRel 1E~13 "beta(-2.5,0.2)"
+      (2.9989236545627596, S.beta (~2.5,0.2))
+
+    val () = Harness.section "digamma to full precision"
+    val () = checkRel 3E~14 "digamma(1.0)"
+      (~0.5772156649015329, S.digamma 1.0)
+    val () = checkRel 3E~14 "digamma(2.0)"
+      (0.42278433509846713, S.digamma 2.0)
+    val () = checkRel 3E~14 "digamma(0.5)"
+      (~1.9635100260214235, S.digamma 0.5)
+    val () = checkRel 3E~14 "digamma(3.7)"
+      (1.1671535393615113, S.digamma 3.7)
+    val () = checkRel 3E~14 "digamma(10.0)"
+      (2.251752589066721, S.digamma 10.0)
+    val () = checkRel 3E~14 "digamma(11.0)"
+      (2.351752589066721, S.digamma 11.0)
+    val () = checkRel 3E~14 "digamma(0.51)"
+      (~1.9149875241635756, S.digamma 0.51)
+    val () = checkRel 3E~14 "digamma(-0.5)"
+      (0.03648997397857652, S.digamma ~0.5)
+    val () = checkRel 3E~14 "digamma(-3.3)"
+      (3.620353460592126, S.digamma ~3.3)
+    val () = checkRel 3E~14 "digamma(1e-05)"
+      (~100000.57719921567, S.digamma 1E~05)
+    val () = checkRel 3E~14 "digamma(100.0)"
+      (4.600161852738087, S.digamma 100.0)
+    val () = checkRel 3E~14 "digamma(6.0)"
+      (1.7061176684318005, S.digamma 6.0)
+
+    val () = Harness.section "gamma family at infinity"
+    val inf = Real.posInf
+    val nan = inf - inf
+    fun is name (expected, actual) = Harness.check name (Real.== (expected, actual))
+    val () = is "lgamma inf = inf" (inf, S.lgamma inf)
+    val () = is "digamma inf = inf" (inf, S.digamma inf)
+    val () = is "beta(inf,2) = 0" (0.0, S.beta (inf, 2.0))
+    val () = is "beta(-1,1/2) stays infinite" (inf, S.beta (~1.0, 0.5))
+    val () = Harness.check "lgamma nan is nan" (Real.isNan (S.lgamma nan))
   in
     ()
   end

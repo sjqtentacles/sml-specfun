@@ -52,6 +52,30 @@ struct
     val () = checkRel 1E~10 "erfc(26) is not cut off"
       (5.6631924088561428465E~296, S.erfc 26.0)
     val () = Harness.check "erf(nan) is nan" (Real.isNan (S.erf (Real.posInf - Real.posInf)))
+
+    val () = Harness.section "erfInv near 1 (values from mpmath, 60 digits)"
+    val () = checkRel 1E~13 "erfInv(0.999999999999)"
+      (5.042031898572696, S.erfInv 0.999999999999)
+    val () = checkRel 1E~13 "erfInv(0.9999999999)"
+      (4.572824958544925, S.erfInv 0.9999999999)
+    val () = checkRel 1E~13 "erfInv(0.9999999999999999)"
+      (5.8635847487551676, S.erfInv 0.9999999999999999)
+    val () = checkRel 1E~13 "erfInv(-0.9999999999)"
+      (~4.572824958544925, S.erfInv ~0.9999999999)
+    val () = checkRel 1E~13 "erfInv(0.51)"
+      (0.4881220505159588, S.erfInv 0.51)
+    val () = checkRel 1E~13 "erfInv(0.49)"
+      (0.46586860023505733, S.erfInv 0.49)
+    val () = checkRel 1E~13 "erfInv(0.9)"
+      (1.1630871536766743, S.erfInv 0.9)
+    val () = checkRel 1E~13 "erfInv(0.99)"
+      (1.8213863677184494, S.erfInv 0.99)
+    val () = checkRel 1E~13 "erfInv(-0.7)"
+      (~0.7328690779592167, S.erfInv ~0.7)
+    val () = checkRel 1E~13 "erfInv(0.5)"
+      (0.4769362762044699, S.erfInv 0.5)
+    val () = checkRel 1E~13 "erfInv(0.001)"
+      (0.0008862271574665521, S.erfInv 0.001)
   in
     ()
   end

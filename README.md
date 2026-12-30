@@ -19,7 +19,7 @@ Gamma family
   gamma(5)    [= 4! = 24]    = 24.000000000000
   lgamma(100) [= ln 99!]     = 359.134205369575
   beta(2,3)   [= 1/12]       = 0.083333333333
-  digamma(1)  [= -euler]     = ~0.577215664901
+  digamma(1)  [= -euler]     = ~0.577215664902
 
 Error functions
   erf(1)                     = 0.842700792950
@@ -43,7 +43,7 @@ between the two). The leading `~` on `digamma(1)` is SML's negative sign.*
 
 ## Status
 
-- 107 assertions, green on MLton and Poly/ML (`N passed, 0 failed`), with
+- 227 assertions, green on MLton and Poly/ML (`N passed, 0 failed`), with
   byte-identical output.
 - **Basis-library only** — `lib/.../specfun.{sig,sml}` has no dependencies.
 - Deterministic across compilers: every series / continued-fraction / Newton
@@ -127,7 +127,8 @@ val betaInc   : real * real * real -> real  (* I_x(a,b), a,b > 0, 0 <= x <= 1  *
   `gamma` is infinite above about 171.62. At the poles (non-positive integers)
   `gamma` raises `Domain` and `lgamma` returns infinity.
 - **`beta` / `lbeta`** — `lbeta(a,b) = lgamma a + lgamma b − lgamma(a+b)`, and
-  `beta = exp ∘ lbeta`.
+  `beta` is `exp ∘ lbeta` with the sign of the gammas. For large arguments the
+  difference is taken with Stirling's formula, so it does not cancel.
 - **`digamma` / `psi`** — the asymptotic series, pushing the argument up with
   the recurrence `ψ(x) = ψ(x+1) − 1/x` until it is large, with reflection for
   the left half-plane. Poles at non-positive integers raise `Domain`.
@@ -136,10 +137,11 @@ val betaInc   : real * real * real -> real  (* I_x(a,b), a,b > 0, 0 <= x <= 1  *
   tail of `erfc` stays accurate instead of the catastrophic `1 − erf x`. Tiny
   arguments, where `x²` would underflow, use `2x/√π`.
 - **`erfInv`** — Winitzki's closed-form initial guess refined by Newton's
-  method on `erf`, iterated to tolerance.
+  method on `erf` (on `erfc` for `|y| > ½`), iterated to tolerance.
 - **`gammaIncP` / `gammaIncQ`** — a power series for `x < a+1` and a
   Lentz-evaluated continued fraction for `x ≥ a+1`, the textbook split. Both
-  raise `Domain` for `a ≤ 0` or `x < 0`.
+  raise `Domain` for `a ≤ 0` or `x < 0`. For `a < 1` and `x < 1.1`, `Q` has its
+  own series, as it can be too small for `1 − P`.
 - **`betaInc`** — the prefactor `xᵃ(1−x)ᵇ / (a·B(a,b))` times a Lentz continued
   fraction, taking the `I_x(a,b) = 1 − I_{1−x}(b,a)` branch for fast
   convergence. Raises `Domain` outside `a,b > 0`, `0 ≤ x ≤ 1`.
